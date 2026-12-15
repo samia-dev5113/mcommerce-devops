@@ -1,0 +1,33 @@
+# Pre-commit hooks for the Mcommerce project (Volet 4.1).
+# Install once per clone:  pip install pre-commit && pre-commit install
+# Run on everything:       pre-commit run --all-files
+# The same hooks run in CI (.github/workflows/pre-commit.yml), so a commit made
+# with `git commit --no-verify` is still caught on push.
+minimum_pre_commit_version: "3.0.0"
+
+repos:
+  # Generic file hygiene and safety checks
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-yaml
+        args: [--allow-multiple-documents]  # Kubernetes manifests hold several documents per file
+      - id: check-xml  # pom.xml files
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: [--maxkb=500]
+      - id: detect-private-key
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+
+  # Secret detection on staged changes
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.0
+    hooks:
+      - id: gitleaks
+
+  # Dockerfile linting (pure Python wheel, no Docker needed)
+  - repo: https://github.com/AleksaC/hadolint-py
+    rev: v2.16.1
+    hooks:
+      - id: hadolint
