@@ -1,0 +1,23 @@
+# Build output (rebuilt inside container)
+target/
+
+# VCS / IDE
+.git
+.gitignore
+.idea
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# Docs and local notes
+*.md
+
+# Docker files not needed in context
+Dockerfile
+.dockerignore
+
+# OS / logs
+.DS_Store
+*.log

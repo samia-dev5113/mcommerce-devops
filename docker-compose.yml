@@ -1,0 +1,89 @@
+name: mcommerce
+
+services:
+  microservice-produits:
+    image: mcommerce/produits:1.0.0
+    container_name: mcommerce-produits
+    ports:
+      - "9001:9001"
+    environment:
+      SERVER_PORT: "9001"
+    networks:
+      - mcommerce-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:9001/Produits > /dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  microservice-commandes:
+    image: mcommerce/commandes:0.0.0
+    container_name: mcommerce-commandes
+    ports:
+      - "9002:9002"
+    environment:
+      SERVER_PORT: "9002"
+    networks:
+      - mcommerce-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z localhost 9002 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  microservice-paiement:
+    image: mcommerce/paiement:1.0.0
+    container_name: mcommerce-paiement
+    ports:
+      - "9003:9003"
+    environment:
+      SERVER_PORT: "9003"
+      MICROSERVICE_COMMANDES_URL: "http://microservice-commandes:9002"
+      JAVA_OPTS: "-Dmicroservice-commandes.url=http://microservice-commandes:9002"
+    depends_on:
+      microservice-commandes:
+        condition: service_healthy
+    networks:
+      - mcommerce-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z localhost 9003 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  clientui:
+    image: mcommerce/clientui:1.0.0
+    container_name: mcommerce-clientui
+    ports:
+      - "8080:8080"
+    environment:
+      SERVER_PORT: "8080"
+      MICROSERVICE_PRODUITS_URL: "http://microservice-produits:9001"
+      MICROSERVICE_COMMANDES_URL: "http://microservice-commandes:9002"
+      MICROSERVICE_PAIEMENT_URL: "http://microservice-paiement:9003"
+    depends_on:
+      microservice-produits:
+        condition: service_healthy
+      microservice-commandes:
+        condition: service_healthy
+      microservice-paiement:
+        condition: service_healthy
+    networks:
+      - mcommerce-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/ > /dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+
+networks:
+  mcommerce-network:
+    external: true
