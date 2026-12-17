@@ -3,7 +3,7 @@
 ###############################################
 # Build stage: compile and package the frontend
 ###############################################
-FROM maven:3.9.9-eclipse-temurin-8 AS build
+FROM maven:3.9.9-eclipse-temurin-17 AS build
 
 # Build context working directory
 WORKDIR /app
@@ -25,13 +25,13 @@ RUN mvn -B -DskipTests clean package
 ###############################################
 # Runtime stage: minimal JRE-only image
 ###############################################
-FROM eclipse-temurin:8-jre-alpine AS runtime
+FROM eclipse-temurin:17-jre-jammy AS runtime
 
 # Image metadata
 LABEL service="clientui"
 
 # Create a non-root user/group (least-privilege runtime).
-RUN addgroup -S -g 1000 appgroup && adduser -S -u 1000 -G appgroup appuser
+RUN groupadd -g 1000 appgroup && useradd -u 1000 -g appgroup -m appuser
 
 WORKDIR /app
 
