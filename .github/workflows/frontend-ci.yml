@@ -8,6 +8,16 @@ on:
     paths:
       - 'clientui/**'
       - '.github/workflows/frontend-ci.yml'
+      - '.github/workflows/reusable-docker-build.yml'
+
+  pull_request:
+    branches:
+      - main
+      - feat/add-docker-configs
+    paths:
+      - 'clientui/**'
+      - '.github/workflows/frontend-ci.yml'
+      - '.github/workflows/reusable-docker-build.yml'
 
   workflow_dispatch:
 

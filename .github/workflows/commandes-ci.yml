@@ -8,6 +8,16 @@ on:
     paths:
       - 'microservice-commandes/**'
       - '.github/workflows/commandes-ci.yml'
+      - '.github/workflows/reusable-docker-build.yml'
+
+  pull_request:
+    branches:
+      - main
+      - feat/add-docker-configs
+    paths:
+      - 'microservice-commandes/**'
+      - '.github/workflows/commandes-ci.yml'
+      - '.github/workflows/reusable-docker-build.yml'
 
   workflow_dispatch:
 
