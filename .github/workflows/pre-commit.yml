@@ -1,0 +1,67 @@
+name: pre-commit
+
+# Server side enforcement of the local pre-commit hooks (Volet 4.1).
+# A developer can skip the hooks with `git commit --no-verify` or never install
+# them. These jobs run the same checks on every push and pull request, so the
+# pipeline fails for commits that bypassed the hooks.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pre-commit-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GITLEAKS_VERSION: "8.30.0"
+  # SHA-256 of gitleaks_8.30.0_linux_x64.tar.gz, from the official release checksums
+  GITLEAKS_SHA256: "79a3ab579b53f71efd634f3aaf7e04a0fa0cf206b7ed434638d1547a2470a66e"
+
+jobs:
+  hooks:
+    name: hooks (pre-commit run --all-files)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Cache hook environments
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml') }}
+
+      - name: Install pre-commit
+        run: pip install pre-commit
+
+      - name: Run all hooks on all files
+        run: pre-commit run --all-files --show-diff-on-failure --color always
+
+  secrets-history:
+    # The gitleaks hook only inspects staged changes, so it sees nothing in CI.
+    # This job scans the committed history instead, which catches a secret that
+    # was committed with `--no-verify`.
+    name: secrets (gitleaks scan of commit history)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Install gitleaks
+        run: |
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL -o "$archive" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
+          echo "${GITLEAKS_SHA256}  ${archive}" | sha256sum -c -
+          tar -xzf "$archive" gitleaks
+
+      - name: Scan commit history
+        run: ./gitleaks git --redact --no-banner --verbose
