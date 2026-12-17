@@ -1,0 +1,39 @@
+name: Produits CI
+
+on:
+  push:
+    branches:
+      - main
+      - feat/add-docker-configs
+    paths:
+      - 'microservice-produits/**'
+      - '.github/workflows/produits-ci.yml'
+      - '.github/workflows/reusable-docker-build.yml'
+
+  pull_request:
+    branches:
+      - main
+      - feat/add-docker-configs
+    paths:
+      - 'microservice-produits/**'
+      - '.github/workflows/produits-ci.yml'
+      - '.github/workflows/reusable-docker-build.yml'
+
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: 'Runner JSON array (e.g. ["ubuntu-latest"] or ["self-hosted","mcommerce-runner"])'
+        required: false
+        default: '["ubuntu-latest"]'
+        type: string
+
+jobs:
+  docker:
+    uses: ./.github/workflows/reusable-docker-build.yml
+    with:
+      context: ./microservice-produits
+      image_name: mcommerce-produits
+      runner: ${{ inputs.runner || '["ubuntu-latest"]' }}
+    secrets:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}

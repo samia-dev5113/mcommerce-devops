@@ -25,16 +25,16 @@ RUN mvn -B -DskipTests clean package
 ###############################################
 # Runtime stage: minimal image with JRE only
 ###############################################
-FROM eclipse-temurin:8-jre-alpine AS runtime
+FROM eclipse-temurin:17-jre-jammy AS runtime
 
 # Metadata
 LABEL service="microservice-produits"
 
 # Apply OS security updates to reduce base-image vulnerabilities
-RUN apk upgrade --no-cache
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
 
 # Create a non-root user/group to follow least-privilege principle
-RUN addgroup -S -g 1000 appgroup && adduser -S -u 1000 -G appgroup appuser
+RUN groupadd -g 1000 appgroup && useradd -u 1000 -g appgroup -m appuser
 
 WORKDIR /app
 
