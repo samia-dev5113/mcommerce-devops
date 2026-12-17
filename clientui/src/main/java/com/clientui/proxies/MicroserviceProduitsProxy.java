@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import java.util.List;
 import java.util.Optional;
 
-@FeignClient(name = "microservice-produits", url = "localhost:9001")
+@FeignClient(name = "microservice-produits", url = "${microservice-produits.url:http://localhost:9001}")
 public interface MicroserviceProduitsProxy {
 
     @GetMapping(value = "/Produits")
