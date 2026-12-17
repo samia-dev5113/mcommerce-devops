@@ -40,7 +40,7 @@ WORKDIR /app
 COPY --from=build --chown=appuser:appgroup /app/target/*.jar app.jar
 
 # Drop root privileges for runtime
-USER appuser
+USER 1000
 
 # Runtime configuration via environment variables (no secrets baked in).
 # SERVER_PORT: Tomcat listen port (Spring Boot binds to this).

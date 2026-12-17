@@ -43,7 +43,7 @@ WORKDIR /app
 COPY --from=build --chown=appuser:appgroup /app/target/*.jar app.jar
 
 # Drop privileges
-USER appuser
+USER 1000
 
 # Configuration via environment variables (no secrets hardcoded).
 # SERVER_PORT allows overriding the port at runtime; Spring Boot also accepts

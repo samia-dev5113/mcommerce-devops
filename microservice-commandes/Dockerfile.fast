@@ -3,7 +3,7 @@ LABEL service="microservice-commandes"
 RUN addgroup -S -g 1000 appgroup && adduser -S -u 1000 -G appgroup appuser
 WORKDIR /app
 COPY --chown=appuser:appgroup target/*.jar app.jar
-USER appuser
+USER 1000
 ENV JAVA_OPTS="" \
     SERVER_PORT=9002
 EXPOSE 9002
