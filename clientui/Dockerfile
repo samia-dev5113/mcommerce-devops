@@ -31,7 +31,7 @@ FROM eclipse-temurin:8-jre-alpine AS runtime
 LABEL service="clientui"
 
 # Create a non-root user/group (least-privilege runtime).
-RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+RUN addgroup -S -g 1000 appgroup && adduser -S -u 1000 -G appgroup appuser
 
 WORKDIR /app
 

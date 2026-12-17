@@ -34,7 +34,7 @@ LABEL service="microservice-paiement"
 RUN apk upgrade --no-cache
 
 # Create a non-root user/group to follow least-privilege principle
-RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+RUN addgroup -S -g 1000 appgroup && adduser -S -u 1000 -G appgroup appuser
 
 WORKDIR /app
 
