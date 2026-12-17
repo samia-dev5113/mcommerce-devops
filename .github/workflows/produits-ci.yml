@@ -12,36 +12,11 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-and-push:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout source code
-        uses: actions/checkout@v4
-
-      - name: Cache Maven dependencies (microservice-produits)
-        uses: actions/cache@v4
-        with:
-          path: ~/.m2/repository
-          key: 'microservice-produits-maven-${{ github.sha }}'
-          restore-keys: 'microservice-produits-maven-'
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Login to Docker Hub
-        uses: docker/login-action@v3
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-
-      - name: Build and push Produits image
-        uses: docker/build-push-action@v6
-        with:
-          context: ./microservice-produits
-          push: true
-          tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/mcommerce-produits:latest
-            ${{ secrets.DOCKERHUB_USERNAME }}/mcommerce-produits:${{ github.sha }}
-          cache-from: type=gha,mode=max
-          cache-to: type=gha,mode=max
+  docker:
+    uses: ./.github/workflows/reusable-docker-build.yml
+    with:
+      context: ./microservice-produits
+      image_name: mcommerce-produits
+    secrets:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
